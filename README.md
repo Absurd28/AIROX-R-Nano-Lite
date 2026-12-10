@@ -193,10 +193,13 @@ python3 scripts/check_public.py https://aryan-portfolio.<you>.workers.dev
 | `drop` | Cut Wi-Fi for 5 s to test recovery. |
 | `reboot` | Restart the board. |
 
-**Update over the air (LAN):** with an OTA password set, upload from the
-Arduino tools, e.g.
-`python3 ~/.cache/airoxr-esp8266/arduino/data/packages/esp8266/hardware/esp8266/3.1.2/tools/espota.py -i <board-ip> -a <ota-password> -f airoxr_web.bin`
-(add `-s` for `fs.bin`).
+**Update over the air (LAN):** with an OTA password set, and from a computer
+on the same network, upload with the core's `espota.py`:
+`python3 ~/.cache/airoxr-esp8266/arduino/data/packages/esp8266/hardware/esp8266/3.1.2/tools/espota.py -i <board-ip> -a <ota-password> -r -f airoxr_web.bin`
+(add `-s` for `fs.bin`; that variant is not tested yet). The board connects
+back to your computer to fetch the file, so allow Python through the firewall
+on private networks. The board restarts on the new firmware by itself; check
+`version` in `/api/status`.
 
 ### 9. Troubleshooting
 
@@ -222,8 +225,8 @@ Write the backup you made in step 4 back:
 ## Test results
 
 All numbers are from the real board (ESP8266EX, 4 MB, NodeMCU-style, CH340)
-and the deployed relay, on 6 December 2026. Nothing below was simulated
-unless it says so.
+and the deployed relay, on 6 December 2026 (the OTA row on 10 December).
+Nothing below was simulated unless it says so.
 
 | Test | How | Result |
 | --- | --- | --- |
@@ -237,6 +240,7 @@ unless it says so.
 | Phone | the site opened on a phone over mobile data | pass |
 | Wi-Fi drop | `scripts/drop_test.py`: Wi-Fi cut for 5 s | LAN back after 18.3 s, public back after 19.5 s (limit 60 s); saved copy served while down |
 | Public soak | `scripts/soak.py`, 2 hours at 0.9 requests/s through Cloudflare | 6,481 requests, **0 errors, 0 restarts, 0 unplanned reconnects**; median 563 ms, p95 954 ms, max 3.0 s; free heap 9.1–9.5 KB |
+| OTA update (10 Dec) | `espota.py` from a laptop on the LAN, 0.1.0 to 0.1.1, password-protected | pass: board restarted on 0.1.1 by itself, 0 crashes; LAN back at 11 s, relay reconnected at 94 s (75 s of that waiting for NTP); public site `x-served-by: esp8266` again, saved copy served in between |
 
 Board counters after the 2-hour public soak: 6,631 relay requests
 (1,088 answered 304, 1,081 were 404s from the test), 0 crashes since this
@@ -258,11 +262,12 @@ dead board connection making every visitor wait 10 s.
   60 s, the health policy restarts the board (about 20 s, during which the
   relay serves the saved copy). Likely cause: file and TLS buffers allocated
   and freed in between. Not yet investigated further.
-- **OTA updates are built but not yet tested on the board.** An OTA password
-  is now set and the board reports `ota: listening on port 8266`, but no
-  update has been sent over the air yet.
-- **Firmware 0.1.1 is built but not yet on the board.** It only adds the
-  setup-password reprint; every result above was measured on 0.1.0.
+- **Most results above were measured on 0.1.0.** 0.1.1 only adds the
+  setup-password reprint; it was installed over the air and checked as shown
+  in the OTA row.
+- **The NTP clock can be slow after a restart.** After the OTA restart the
+  board waited 75 s for NTP before it could open the relay; the saved copy
+  covered visitors meanwhile. Seen once; not yet investigated.
 - **The relay task runs over its 50 ms budget** on most relay requests and
   for about 6 s on a full TLS handshake; the LAN site waits meanwhile.
 - **The keep-alive round trip grows slowly** while the relay stays connected
@@ -282,7 +287,7 @@ dead board connection making every visitor wait 10 s.
 | --- | --- | --- |
 | M1. OS core and LAN website | Scheduler, log, config, health, shell, LittleFS site, LAN server, mDNS, setup portal | LAN checks, 30-minute soak at 2 requests/s |
 | M2. Public relay | Device key, WebSocket/TLS client, relay protocol; Cloudflare Worker + Durable Object with saved copies, queue, rate limit | Unit + end-to-end tests; board signature verified by the relay code; public checks; phone over mobile data |
-| M3. 24/7 hardening | OTA, low-memory restart policy, crash counters, backoff, Wi-Fi drop recovery | Drop test under 60 s; 2-hour public soak |
+| M3. 24/7 hardening | OTA, low-memory restart policy, crash counters, backoff, Wi-Fi drop recovery | Drop test under 60 s; 2-hour public soak; OTA update 0.1.0 to 0.1.1 |
 
 ## Design decisions
 
