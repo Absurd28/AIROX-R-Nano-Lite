@@ -8,8 +8,8 @@ flash. AIROX-R Nano Lite runs a website from that flash, keeps itself healthy,
 and reaches the internet through one outgoing, authenticated connection to a
 free Cloudflare Worker.
 
-**Live:** https://aryan-portfolio.aryanmitra-cse.workers.dev (Aryan Mitra's
-portfolio, served by the board in this README).
+**Live:** https://aryan-portfolio.aryanmitra-cse.workers.dev (My portfolio,
+served by the board in this README).
 
 ```
 visitor --HTTPS--> Cloudflare Worker + Durable Object  (relay, keeps a last-good copy)
