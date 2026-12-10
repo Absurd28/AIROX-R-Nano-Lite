@@ -133,9 +133,6 @@ a { color: var(--accent); }
 .card h3 a::after { content: " \2197"; font-size: .85em; opacity: .6; }
 .card h3 a:hover { text-decoration: underline; }
 .meta { color: var(--muted); font-size: .88rem; }
-.cards.compact .card { padding: .85rem 1.1rem; }
-.cards.compact .card h3 { font-size: 1rem; }
-.cards.compact .card p { font-size: .93rem; margin: 0; }
 .badge {
   float: right; margin: .1rem 0 .3rem .6rem; padding: .1rem .55rem; border-radius: 999px;
   font-size: .72rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
