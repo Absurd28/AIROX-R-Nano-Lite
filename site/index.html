@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aryan Mitra</title>
+<meta name="description" content="Aryan Mitra builds operating systems, security software, robotics simulations and websites.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Portfolio</p>
+  <h1>Aryan Mitra</h1>
+  <p class="lede">I build operating systems, security software, robotics simulations (MuJoCo + RL) and the web.</p>
+  <nav class="links" aria-label="Profiles">
+    <a class="btn" href="https://github.com/Absurd28" rel="me noopener">GitHub</a>
+    <a class="btn" href="https://www.linkedin.com/in/aryan-mitra-creativlok" rel="me noopener">LinkedIn</a>
+  </nav>
+</header>
+
+<main>
+  <section aria-labelledby="work">
+    <h2 id="work">Projects</h2>
+    <ul class="cards">
+      <li class="card">
+        <h3>AIROX-R</h3>
+        <p>A robotics OS family: one C++ framework on Zephyr and Linux, with a permission broker that checks every action and a tamper-evident action log. This page runs on its smallest port.</p>
+        <p class="meta">In development · private repository</p>
+      </li>
+      <li class="card">
+        <h3><a href="https://github.com/Absurd28/AIROX_Connect" rel="noopener">AIROX Connect</a></h3>
+        <p>The Android app for AIRUX: talk to the AIRA assistant, see and manage what your PC is running, move files both ways, and use your phone as a touchpad or second screen, all over your own network.</p>
+        <p class="meta">Kotlin · Jetpack Compose · MIT</p>
+      </li>
+      <li class="card">
+        <h3>Phagos</h3>
+        <p>Antivirus for any PC.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="elsewhere">
+    <h2 id="elsewhere">Elsewhere</h2>
+    <ul class="cards">
+      <li class="card">
+        <h3><a href="https://creativlok.in" rel="noopener">CreativLok</a></h3>
+        <p>A marketplace for Indian handicrafts and handmade art.</p>
+      </li>
+      <li class="card">
+        <h3><a href="https://neonsfit.shop" rel="noopener">Neons</a></h3>
+        <p>Made-to-measure suits, shirts, dresses and uniforms, sized with FitScan.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="this-page" class="board">
+    <h2 id="this-page">About this page</h2>
+    <p>This site is served by an <strong>ESP8266</strong> microcontroller (80 MHz, about 80 KB of RAM) running AIROX-R Nano-lite, 24 hours a day. Cloudflare relays visitors to it over one encrypted connection that the board opens itself.</p>
+    <dl class="stats" id="stats" hidden>
+      <div><dt>Up for</dt><dd id="uptime">-</dd></div>
+      <div><dt>Requests served</dt><dd id="requests">-</dd></div>
+      <div><dt>Free memory</dt><dd id="heap">-</dd></div>
+    </dl>
+    <p class="meta" id="served"></p>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Aryan Mitra</p>
+</footer>
+
+<script>
+(function () {
+  function span(s) {
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return d ? d + " d " + h + " h" : h ? h + " h " + m + " min" : m + " min";
+  }
+  fetch("/api/status", { cache: "no-store" }).then(function (r) {
+    var by = r.headers.get("x-served-by");
+    return r.json().then(function (s) { return [s, by]; });
+  }).then(function (v) {
+    var s = v[0];
+    document.getElementById("uptime").textContent = span(s.uptime_s);
+    document.getElementById("requests").textContent = s.requests.toLocaleString();
+    document.getElementById("heap").textContent = (s.free_heap / 1024).toFixed(1) + " KB";
+    document.getElementById("stats").hidden = false;
+    if (v[1] === "cloudflare-cache") {
+      document.getElementById("served").textContent = "The board is offline right now; you are seeing the last copy it served.";
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
