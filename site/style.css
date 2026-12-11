@@ -141,6 +141,20 @@ a { color: var(--accent); }
 .badge.live { color: var(--live); background: color-mix(in srgb, var(--live) 14%, transparent); }
 .badge.soon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 .upcoming { border-style: dashed; }
+.family { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.variants { list-style: none; margin: .8rem 0 .7rem; padding: 0; display: grid; gap: .45rem; }
+@media (min-width: 40rem) { .variants { grid-template-columns: 1fr 1fr; } }
+.variants li {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: .2rem .6rem;
+  padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--bg);
+}
+.variants span { color: var(--muted); font-size: .85rem; }
+.variants i {
+  font-style: normal; font-size: .72rem; font-weight: 600; padding: .05rem .5rem; border-radius: 999px;
+  color: var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); white-space: nowrap;
+}
+.variants i.live { color: var(--live); background: color-mix(in srgb, var(--live) 14%, transparent); }
+.variants i.soon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 
 /* Scroll reveal, only when scripts run (so nothing hides without them). */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
